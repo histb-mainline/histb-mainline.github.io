@@ -1,0 +1,315 @@
+CM101S
+=========
+
+Board
+-----
+
+.. image:: /_images/cm101s-top.thumb.jpg
+  :target: ../../_images/cm101s-top.jpg
+  :width: 25%
+  :alt: Board top view
+
+.. image:: /_images/cm101s-bottom.thumb.jpg
+  :target: ../../_images/cm101s-bottom.jpg
+  :width: 25%
+  :alt: Board bottom view
+
+::ref:`USB_BOOT <USB Boot>`: SoC Pins 1, 2
+
+.. image:: /_images/cm101s-usb-boot.thumb.jpg
+  :target: ../../_images/cm101s-usb-boot.jpg
+  :width: 25%
+  :alt: USB Boot pin
+
+bootargs
+--------
+
+.. code-block:: none
+
+  baudrate=115200
+  bootargs=mem=1G  console=ttyAMA0,115200 lpj=974848 quiet blkdevparts=mmcblk0:2M(fastboot),2M(partition),16M(recovery),2M(deviceinfo),8M(baseparam),8M(pqparam),8M(logo),40M(fastplay),16M(boot),2M(misc),8M(userapi),8M(hibdrv),8M(qbflag),300M(qbdata),624M(system),400M(cache),48M(swdb),5276M(userdata) androidboot.force_open_console=none androidboot.mac=60:31:3B:55:74:04 androidboot.standard=1080p_60Hz androidboot.serialno=005001FF0001181003A560313B557404
+  bootargs_1G=mem=1G mmz=ddr,0,0,380M
+  bootargs_2G=mem=2G mmz=ddr,0,0,600M
+  bootargs_512M=mem=512M mmz=ddr,0,0,256M
+  bootcmd=mmc read 0 0x1FFFFC0 2b000 8000;bootimg 0x1FFFFC0
+  bootdelay=0
+  bootfile="uImage"
+  ethaddr=60:31:3B:55:74:04
+  ipaddr=192.168.1.10
+  netmask=255.255.255.0
+  serverip=192.168.1.1
+  stderr=serial
+  stdin=serial
+  stdout=serial
+  ver=Fastboot 3.3.0 (liuyunlei@server180) (Jul 06 2016 - 15:37:08)
+  verify=n
+
+Flash layout
+------------
+
+.. table::
+
+  ==========  ======  ====  ==============================================
+  Name        Offset  Size   Description
+  ==========  ======  ====  ==============================================
+  fastboot    0M      2M    :doc:`/software/bootrom/bootloader`
+  partition   2M      2M    Partition table
+  recovery    4M      16M   U-Boot legacy uImage
+  deviceinfo  20M     2M    Model type, Serial No, MAC address, etc
+  baseparam   22M     8M    ``hi_drv_pdm.h``
+  pqparam     30M     8M    Video Post Processing parameters
+  logo        38M     8M    ``LOGO_TABLE``
+  fastplay    46M     40M   Fastboot DRM parameters (optional)
+  boot        86M     16M   Android bootimg
+  misc        102M    2M    empty
+  userapi     104M    8M    Hibernate user api
+  hibdrv      112M    8M    Hibernate driver
+  qbflag      120M    8M    Hibernate flag
+  qbdata      128M    300M  Hibernate data
+
+                            A single ``update.zip``.
+  system      428M    624M  ext3/4, Android ``/system`` partition
+  cache       1052M   400M  ext3/4, Android ``/cache`` partition
+  swdb        1452M   48M   ext3/4, Android ``/swdb`` partition
+  userdata    1500M         ext3/4, Android ``/data`` partition
+  ==========  ======  ====  ==============================================
+
+Fastboot
+--------
+
+.. code-block:: none
+
+  fastboot# getinfo ddrfree
+  DDR free region baseaddr:0x1000000 size:0x3F000000
+
+.. code-block:: none
+
+  fastboot# help
+  ?       - alias for 'help'
+  base    - print or set address offset
+  bootimg - boot application boot.img(kernel+ramdisk) from memory
+  bootm   - boot application image from memory
+  bootp   - boot image via network using BOOTP/TFTP protocol
+  clear_bootf- clear Hibernate!! bootflag
+  cmp     - memory compare
+  cp      - memory copy
+  crc32   - checksum calculation
+  ddr     - ddr training function
+  fatinfo - print information about filesystem
+  fatload - load binary file from a dos filesystem
+  fatls   - list files in a directory (default /)
+  getinfo - print hardware information
+  go      - start application at address 'addr'
+  help    - print command description/usage
+  hibernate- Hibernate!! boot
+  ir      - IR command:
+  loadb   - load binary file over serial line (kermit mode)
+  loady   - load binary file over serial line (ymodem mode)
+  loop    - infinite loop on address range
+  md      - memory display
+  mii     - MII utility commands
+  mm      - memory modify (auto-incrementing address)
+  mmc     - MMC sub system
+  mmcinfo - mmcinfo <dev num>-- display MMC info
+  mtest   - simple RAM read/write test
+  mw      - memory write (fill)
+  nand    - NAND sub-system
+  nboot   - boot from NAND device
+  nm      - memory modify (constant address)
+  otp_burntoecurechipset- Burn to secure chipset, please be careful !!!
+  otp_getcustomerkey- otp_getcustomerkey
+  otp_getstbprivdata- otp_getstbprivdata
+  otp_setstbprivdata- StbPrivData
+  otpreadall- read otp ,for example otpreadall
+  otpwrite- write otp ,for example otpwrite adddress value
+  ping    - send ICMP ECHO_REQUEST to network host
+  printenv- print environment variables
+  rarpboot- boot image via network using RARP/TFTP protocol
+  reset   - Perform RESET of the CPU
+  saveenv - save environment variables to persistent storage
+  setenv  - set environment variables
+  tftp    - tftp	- download or upload image via network using TFTP protocol
+  unzip   - unzip a memory region
+  uploadx - upload binary file over serial line (xmodem mode)
+  usb     - USB sub-system
+  usbboot - boot from USB device
+  version - print monitor version
+
+Boot log
+--------
+
+.. code-block:: none
+
+  Bootrom start
+  Boot from eMMC
+  Starting fastboot ...
+
+
+  System startup
+  DDRS
+  Reg Version:  v1.1.0
+  Reg Time:     2016/7/6   15:22:53
+  Reg Name:     hi3798mdmo1g_hi3798mv100_ddr3_1gbyte_16bitx2_4layers_8Q40E_emmc.reg
+
+  Jump to DDR
+
+
+  Fastboot 3.3.0 (liuyunlei@server180) (Jul 06 2016 - 15:37:08)
+
+  Fastboot:      Version 3.3.0
+  Build Date:    Jul  6 2016, 15:38:08
+  CPU:           Hi3798Mv100
+  Boot Media:    eMMC
+  DDR Size:      1GB
+
+  Check nand flash controller v610. found
+  Special NAND id table Version 1.36
+  Nand ID: 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00
+  No NAND device found!!!
+
+  MMC/SD controller initialization.
+  MMC/SD Card:
+      MID:         0x15
+      Read Block:  512 Bytes
+      Write Block: 512 Bytes
+      Chip Size:   7456M Bytes (High Capacity)
+      Name:        "8GME4"
+      Chip Type:   MMC
+      Version:     4.0
+      Speed:       52000000Hz
+      Bus Width:   8bit
+      Boot Addr:   0 Bytes
+  HI_OTP_LockIdWord,327: ID_WORD have already been locked
+
+
+  SDK Version: HiSTBAndroidV600R001C00SPC064_v2016060803
+
+  [Android_Main,41] begin
+  [sw_ptable_init,171] begin
+  partition addr : [0xb19]
+  [swfastboot_flash_read,36]BaseAddress:0x200000, DataSize:0x100000, offset:0x0, bytes:0xb10
+  [sw_ptable_check,294]cksum [0xd1ec], ptable->checksum[0xd1ec]
+  [sw_ptable_init,184] data at 0xd1ec is ok
+  [swfastboot_flash_read,36]BaseAddress:0x300000, DataSize:0x100000, offset:0x0, bytes:0xb10
+  [sw_ptable_check,294]cksum [0xd1ec], ptable->checksum[0xd1ec]
+  0	    fastboot	0x000000000	0x000200000
+  0	   partition	0x000200000	0x000200000
+  0	    recovery	0x000400000	0x001000000
+  0	  deviceinfo	0x001400000	0x000200000
+  0	   baseparam	0x001600000	0x000800000
+  0	     pqparam	0x001E00000	0x000800000
+  0	        logo	0x002600000	0x000800000
+  0	    fastplay	0x002E00000	0x002800000
+  0	        boot	0x005600000	0x001000000
+  0	        misc	0x006600000	0x000200000
+  0	     userapi	0x006800000	0x000800000
+  0	      hibdrv	0x007000000	0x000800000
+  0	      qbflag	0x007800000	0x000800000
+  0	      qbdata	0x008000000	0x012C00000
+  0	      system	0x01AC00000	0x027000000
+  0	       cache	0x041C00000	0x019000000
+  0	        swdb	0x05AC00000	0x003000000
+  0	    userdata	0x05DC00000	0x149C00000
+  ptable info:2M(fastboot),2M(partition),16M(recovery),2M(deviceinfo),8M(baseparam),8M(pqparam),8M(logo),40M(fastplay),16M(boot),2M(misc),8M(userapi),8M(hibdrv),8M(qbflag),300M(qbdata),624M(system),400M(cache),48M(swdb),5276M(userdata)
+  [sw_ptable_init,222] ok
+  [sw_devinfo_init,34] begin
+  deviceinfo addr : [0x001400000]
+  [swfastboot_flash_read,36]BaseAddress:0x1400000, DataSize:0x100000, offset:0x0, bytes:0x514
+  [sw_devinfo_check,175] start...
+  [sw_devinfo_check,193] ok,checksum:0x3229
+  [sw_devinfo_init,53] data at 0x001400000 is ok
+  [0] count:[5] name:[serialno] value:[005001FF0001181003A560313B557404]
+  [1] count:[5] name:[mac] value:[60:31:3B:55:74:04]
+  [2] count:[5] name:[standard] value:[1080p_60Hz]
+  [3] count:[5] name:[secureline] value:[1001]
+  [4] count:[5] name:[cmcc_sn] value:[111001000550394]
+  [sw_devinfo_init,80] ok
+  [sw_set_gpio,265]
+  [swfastboot_flash_read,36]BaseAddress:0x5600000, DataSize:0x100000, offset:0x0, bytes:0x2000
+  tmp_cmdline:mem=1G  console=ttyAMA0,115200 lpj=974848 quiet blkdevparts=mmcblk0:
+  use boot cmdline,enable serial, cmdline:[mem=1G  console=ttyAMA0,115200 lpj=974848 quiet blkdevparts=mmcblk0:]
+  get standard swstandard:1080p_60Hz g_auto_adp:0
+  bootargs:[mem=1G  console=ttyAMA0,115200 lpj=974848 quiet blkdevparts=mmcblk0:2M(fastboot),2M(partition),16M(recovery),2M(deviceinfo),8M(baseparam),8M(pqparam),8M(logo),40M(fastplay),16M(boot),2M(misc),8M(userapi),8M(hibdrv),8M(qbflag),300M(qbdata),624M(system),400M(cache),48M(swdb),5276M(userdata) androidboot.force_open_console=none androidboot.mac=60:31:3B:55:74:04 androidboot.standard=1080p_60Hz androidboot.serialno=005001FF0001181003A560313B557404]
+  sw_ir_detect_recovery begin  500 count
+  sw_ir_detect_recovery ok
+  [swfastboot_flash_read,36]BaseAddress:0x6600000, DataSize:0x100000, offset:0x0, bytes:0x10000
+  boot normal!!!
+  bootimg now: mmc read 0 0x1FFFFC0 2b000 8000;bootimg 0x1FFFFC0
+  [Android_Main,72] ok
+
+  SDK Version: HiSTBAndroidV600R001C00SPC064_v2016060803
+
+
+  Reserve Memory
+      Start Addr:          0xFFFE000
+      Bound Addr:          0x8D4A000
+      Free  Addr:          0xF14D000
+      Alloc Block:  Addr        Size
+                    0xFBFD000       4194304
+                    0xF8FC000       3145728
+                    0xF8F9000       8192
+                    0xF8C4000       212992
+                    0xF7C3000       1048576
+                    0xF7BF000       12288
+                    0xF5FC000       1843200
+                    0xF466000       1658880
+                    0xF2A3000       1843200
+                    0xF150000       1384448
+                    0xF14D000       8192
+
+  Hibernate!! drv  phyaddr 0xFC00000
+  Hibernate!! user api phyaddr 0xF900000
+  Hibernate!! userapi  start 0x6800000, size 0x800000
+  Hibernate!! drv  start 0x7000000, size 0x800000
+  Hibernate!! flag start 0x7800000, size 0x800000
+  Hibernate!! data start 0x8000000, size 0x12C00000
+  [abortboot,108] begin
+  [abortboot,113] open loader keyed
+  Press Ctrl+C to stop autoboot
+
+  MMC read: dev # 0, block # 176128, count 32768 ... 32768 blocks read: OK
+
+  86454350 Bytes/s
+
+  kernel  @ 3e08000 (7883288 bytes)
+  ramdisk @ 4e00000 (650555 bytes)
+  page size @ 2048 bytes
+  initrd rd_start = 4e00000,rd_end = 4e9ed3b
+  ## Booting kernel from Legacy Image at 020007c0 ...
+    Image Name:   Linux-3.10.0_s40
+    Image Type:   ARM Linux Kernel Image (uncompressed)
+    Data Size:    7883224 Bytes = 7.5 MiB
+    Load Address: 02000000
+    Entry Point:  02000000
+    XIP Kernel Image ... OK
+  OK
+
+  Starting kernel ...
+
+  Uncompressing Linux... done, booting the kernel.
+  [    1.265922] libphy: PHY himii:1f not found
+  [    1.515660] >>>  init /disk2/zhangchaoyang/SDK/Hisi3798MV100/device/hisilicon/bigfish/sdk/source/kernel/linux-3.10.y/drivers/usb/usbir/usb-ir.c  usb_usbir_init
+  [    2.075811] init: /init.rc: 65: invalid command '//mkdir'
+  [    2.081398] init: /init.rc: 171: invalid command '//mount'
+  [    2.086997] init: /init.rc: 235: invalid command '//chown'
+  [    2.092496] init: /init.rc: 236: invalid command '//chmod'
+  [    2.099394] init: /init.bigfish.rc: 80: invalid option 'sdcard_r'
+  [    2.218620] init: /dev/hw_random not found
+  [    2.223109] init: cannot open '/initlogo.rle'
+  [    2.236377] init: e2fsck /dev/block/platform/hi_mci.1/by-name/userdata
+  [    2.332229] init: e2fsck /dev/block/platform/hi_mci.1/by-name/swdb
+  [    2.349276] init: e2fsck /dev/block/platform/hi_mci.1/by-name/cache
+  [    2.374305] init: /dev/hw_random not found
+  [    2.387168] init: type = 0x5
+  [    2.390183] init: reg_value = 0x5
+  [    2.438923] init: [set_devinfo_properties,660]name:serialno,value:005001FF0001181003A560313B557404init: [set_devinfo_properties,660]name:mac,value:60:31:3B:55:74:04init: [set_devinfo_properties,660]name:standard,value:1080p_60Hzinit: [set_devinfo_properties,660]name:secureline,value:1001init: [set_devinfo_properties,660]name:cmcc_sn,value:111001000550394[    2.475693] healthd: No charger supplies found
+  init: cannot find '/system/bin/rild', disabling 'ril-daemon'
+  [    2.480565] init: cannot find '/system/bin/dbus-daemon', disabling 'dbus'
+  [    2.484517] init: cannot find '/system/bin/mtkbt', disabling 'blueangel'
+  [    2.487458] init: cannot find '/system/bin/dtvserver', disabling 'dtvserver'
+  [    2.487501] init: cannot find '/system/bin/gpio-led', disabling 'gpio-led'
+  [    2.488072] init: cannot find '/system/bin/usb-driver', disabling 'usb-driver'
+  [    2.490359] init: property 'sys.powerctl' doesn't exist while expanding '${sys.powerctl}'
+  [    2.490370] init: powerctl: cannot expand '${sys.powerctl}'
+  [    2.490383] init: property 'sys.sysctl.extra_free_kbytes' doesn't exist while expanding '${sys.sysctl.extra_free_kbytes}'
+  [    2.490391] init: cannot expand '${sys.sysctl.extra_free_kbytes}' while writing to '/proc/sys/vm/extra_free_kbytes'
