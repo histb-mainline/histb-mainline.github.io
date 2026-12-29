@@ -8,4 +8,5 @@ This category describes how to interact with on-chip bootrom, i.e. booting into 
   :titlesonly:
 
   ./bootstrap
+  ./bootreg
   ./bootloader
